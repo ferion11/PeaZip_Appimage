@@ -1,0 +1,34 @@
+#!/bin/sh
+
+set -eu
+
+ARCH=$(uname -m)
+VERSION=$(pacman -Q peazip | awk '{print $2; exit}') # example command to get version of application here
+export ARCH VERSION
+
+SHARUN="https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/refs/heads/main/useful-tools/quick-sharun.sh"
+
+export OUTPATH=./dist
+export ADD_HOOKS="self-updater.bg.hook"
+#export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*$ARCH.AppImage.zsync"
+export ICON=/usr/share/icons/hicolor/scalable/apps/io.github.TheWisker.Cavasik.svg
+export DESKTOP=/usr/share/applications/peazip.desktop
+
+#Remove leftovers
+rm -rf AppDir dist
+
+# ADD LIBRARIES
+wget --retry-connrefused --tries=30 "$SHARUN" -O ./quick-sharun
+chmod +x ./quick-sharun
+
+# Deploy dependencies
+./quick-sharun \
+    /usr/bin/pea \
+    /usr/bin/peazip \
+    /usr/share/peazip \
+    /usr/share/peazip/lang \
+    /usr/share/peazip/themes \
+    /usr/lib/xfce4/thunar-archive-plugin
+
+# Turn AppDir into AppImage
+./quick-sharun --make-appimage
