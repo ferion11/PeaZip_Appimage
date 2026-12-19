@@ -27,6 +27,6 @@ More at: [AnyLinux-AppImages](https://pkgforge-dev.github.io/Anylinux-AppImages/
 ### Disclaimer
 You must have the AppImage in `PATH` for the context menu entries to show up. Please install the AppImage via one of the following projects:
 
-[AppManager](https://github.com/kem-a/AppManager)
-[Soar](https://github.com/pkgforge/soar)
-[AM](https://github.com/ivan-hc/AM)
+- [AppManager](https://github.com/kem-a/AppManager)
+- [Soar](https://github.com/pkgforge/soar)
+- [AM](https://github.com/ivan-hc/AM)
