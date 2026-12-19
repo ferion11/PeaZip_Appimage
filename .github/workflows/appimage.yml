@@ -43,7 +43,8 @@ jobs:
           peazip \
           qt6ct \
           kvantum \
-          lxqt-qtplugin
+          lxqt-qtplugin \
+          zenity
 
       - name: Create build user
         run: |

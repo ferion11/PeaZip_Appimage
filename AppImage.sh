@@ -33,7 +33,11 @@ chmod +x ./quick-sharun ./get-debloated-pkgs
     /usr/share/peazip \
     /usr/share/peazip/lang \
     /usr/share/peazip/themes \
+    /usr/share/applications/peazip* \
     /usr/lib/xfce4/thunar-archive-plugin
+
+# Deploy hooks
+cp -f ./hooks/*.hook ./AppDir/bin/
 
 # Turn AppDir into AppImage
 ./quick-sharun --make-appimage

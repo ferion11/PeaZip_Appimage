@@ -1,0 +1,30 @@
+#!/bin/sh
+
+_install_desktop_files() {
+	desktop_file1_src=$APPDIR/share/applications/peazip-add-to-archive.desktop
+	desktop_file2_src=$APPDIR/share/applications/peazip-extract.desktop
+
+	desktop_file_dst=$HOME/.local/share/applications
+
+	if ! cmp -s "$desktop_file1_src" "$desktop_file_dst/peazip-add-to-archive.desktop" ||
+		! cmp -s "$desktop_file2_src" "$desktop_file_dst/peazip-extract.desktop"; then
+		zenity --width=555 --question --text "$(cat <<-EOF
+		We need to install a couple of desktop integration files to make
+		PeaZip's context menu actions available in your file manager.
+
+		This allows you to add files to archives and extract archives
+		directly from the file manager.
+
+		We will install the following files:
+
+		* $desktop_file_dst/peazip-add-to-archive.desktop
+		* $desktop_file_dst/peazip-extract.desktop
+		EOF
+		)" || return 1
+	fi
+
+	mkdir -p "$desktop_file_dst"
+
+	cp -v "$desktop_file1_src" "$desktop_file_dst/"
+	cp -v "$desktop_file2_src" "$desktop_file_dst/"
+}
