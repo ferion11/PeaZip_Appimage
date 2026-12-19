@@ -1,6 +1,8 @@
 <div align="center">
 
-# PeaZip-AppImage
+# PeaZip-AppImage 📁
+
+</div>
 
 AppImage made using [quick-sharun](https://github.com/pkgforge-dev/Anylinux-AppImages/blob/main/useful-tools/quick-sharun.sh), which makes it extremely easy to turn any binary into a portable package reliably without using containers or similar tricks. 
 
