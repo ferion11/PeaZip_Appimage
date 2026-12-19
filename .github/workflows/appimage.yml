@@ -1,9 +1,14 @@
-name: Release (AppImage)
+name: Build (AppImage)
 
 on:
   push:
+    branches:
+      - master
     tags:
       - 'v*'
+  pull_request:
+    branches:
+      - master
   workflow_dispatch:
     inputs:
       release_tag:
@@ -58,26 +63,26 @@ jobs:
         run: chown -R builder:builder .
 
       - name: Build
-        run: |
-          sudo -u builder sh <<'EOF'
-          set -e
-          chmod +x ./*.sh
-          ./AppImage.sh
+        run: sudo -u builder ./AppImage.sh
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
           name: AppImage
-          path: "dist/*.AppImage"
+          path: |
+            dist/*.AppImage
+            dist/*.zsync
           archive: false
 
       - name: Create GitHub Release
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != '')
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != '')
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
           name: ${{ github.event.inputs.release_tag || github.ref_name }}
-          files: "dist/*.AppImage"
+          files: |
+            dist/*.AppImage
+            dist/*.zsync
           generate_release_notes: true
           draft: false
           prerelease: ${{ github.event.inputs.prerelease == 'true' }}

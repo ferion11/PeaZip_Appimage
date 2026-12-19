@@ -1,13 +1,18 @@
 #!/bin/sh
 
 _install_desktop_files() {
+	# No display (e.g. "pea" from a terminal or over SSH): nothing to install.
+	[ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ] || return 0
+
+	[ ! -e "$CONFIGDIR/peazip-desktop-integration-declined" ] || return 0
+
 	desktop_file1_src=$APPDIR/share/peazip-add-to-archive.desktop
 	desktop_file2_src=$APPDIR/share/peazip-extract.desktop
 
 	icon_dir_src=$APPDIR/share/icons/hicolor
-	icon_dir_dst=$HOME/.local/share/icons/hicolor
+	icon_dir_dst=$DATADIR/icons/hicolor
 
-	desktop_file_dst=$HOME/.local/share/applications
+	desktop_file_dst=$DATADIR/applications
 
 	if ! cmp -s "$desktop_file1_src" "$desktop_file_dst/peazip-add-to-archive.desktop" ||
 		! cmp -s "$desktop_file2_src" "$desktop_file_dst/peazip-extract.desktop" ||
@@ -31,7 +36,7 @@ _install_desktop_files() {
 		* $icon_dir_dst/256x256/apps/peazip_add.png
 		* $icon_dir_dst/256x256/apps/peazip_extract.png
 		EOF
-		)" || return 1
+		)" || { mkdir -p "$CONFIGDIR" && : > "$CONFIGDIR/peazip-desktop-integration-declined"; return 1; }
 	fi
 
 	mkdir -p "$desktop_file_dst" \
