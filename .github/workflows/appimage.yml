@@ -65,13 +65,18 @@ jobs:
       - name: Build
         run: sudo -u builder ./AppImage.sh
 
-      - name: Upload build artifacts
+      - name: Upload AppImage
         uses: actions/upload-artifact@v7
         with:
           name: AppImage
-          path: |
-            dist/*.AppImage
-            dist/*.zsync
+          path: dist/*.AppImage
+          archive: false
+
+      - name: Upload zsync
+        uses: actions/upload-artifact@v7
+        with:
+          name: AppImage.zsync
+          path: dist/*.zsync
           archive: false
 
       - name: Create GitHub Release
