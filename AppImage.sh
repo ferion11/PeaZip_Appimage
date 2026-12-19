@@ -1,9 +1,9 @@
-#!/bin/sh
+#!/bin/bash
 
 set -eu
 
 ARCH=$(uname -m)
-VERSION=$(pacman -Q peazip | awk '{print $2; exit}') # example command to get version of application here
+VERSION=$(pacman -Q peazip | awk '{print $2; exit}')
 export ARCH VERSION
 
 SHARUN="https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/refs/heads/main/useful-tools/quick-sharun.sh"
@@ -15,29 +15,36 @@ export ADD_HOOKS="self-updater.bg.hook"
 export ICON=/usr/share/icons/hicolor/scalable/apps/peazip.svg
 export DESKTOP=/usr/share/applications/peazip.desktop
 
-#Remove leftovers
+# Remove leftovers
 rm -rf AppDir dist
 
-# ADD LIBRARIES
+# Add libraries
 wget --retry-connrefused --tries=30 "$SHARUN" -O ./quick-sharun
 wget --retry-connrefused --tries=30 "$DEBLOATED_PKGS" -O ./get-debloated-pkgs
 chmod +x ./quick-sharun ./get-debloated-pkgs
 
-# Debloated pkgs
+# Debloated packages
 ./get-debloated-pkgs --add-common --prefer-nano
 
 # Deploy dependencies
 ./quick-sharun \
-    /usr/bin/pea \
-    /usr/bin/peazip \
-    /usr/share/peazip \
-    /usr/share/peazip/lang \
-    /usr/share/peazip/themes \
-    /usr/share/applications/peazip* \
-    /usr/lib/xfce4/thunar-archive-plugin
+	/usr/bin/pea \
+	/usr/bin/peazip \
+	/usr/share/peazip \
+	/usr/share/peazip/lang \
+	/usr/share/peazip/themes \
+	/usr/lib/xfce4/thunar-archive-plugin
 
-# Deploy hooks
+# Deploy hooks and desktop files
 cp -f ./hooks/*.hook ./AppDir/bin/
+cp /usr/share/applications/peazip-*.desktop ./AppDir/share/
+
+# Deploy icons
+for size in 256x256 48x48; do
+	mkdir -p "./AppDir/share/icons/hicolor/$size/apps"
+	cp -v /usr/share/icons/hicolor/"$size"/apps/peazip_*.png \
+		"./AppDir/share/icons/hicolor/$size/apps/"
+done
 
 # Turn AppDir into AppImage
 ./quick-sharun --make-appimage
