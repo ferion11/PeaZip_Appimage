@@ -30,6 +30,7 @@ chmod +x ./quick-sharun ./get-debloated-pkgs
 ./quick-sharun \
 	/usr/bin/pea \
 	/usr/bin/peazip \
+	/usr/bin/zenity \
 	/usr/share/peazip \
 	/usr/share/peazip/lang \
 	/usr/share/peazip/themes \
