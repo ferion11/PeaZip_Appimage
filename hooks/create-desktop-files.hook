@@ -36,7 +36,7 @@ _install_desktop_files() {
 		* $icon_dir_dst/256x256/apps/peazip_add.png
 		* $icon_dir_dst/256x256/apps/peazip_extract.png
 		EOF
-		)" || { mkdir -p "$CONFIGDIR" && : > "$CONFIGDIR/peazip-desktop-integration-declined"; return 1; }
+		)" || { mkdir -p "$CONFIGDIR" && : > "$CONFIGDIR/peazip-desktop-integration-declined"; return 0; }
 	fi
 
 	mkdir -p "$desktop_file_dst" \
