@@ -4,29 +4,22 @@ on:
   push:
     branches:
       - master
-    tags:
-      - 'v*'
   pull_request:
     branches:
       - master
+  schedule:
+    # Weekly rebuild to pick up the latest Arch Linux peazip package
+    - cron: '0 5 * * 6'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Release tag (example: 1.0.0)"
-        required: false
-        type: string
-
-      prerelease:
-        description: "Mark as prerelease"
-        required: false
-        default: "false"
-        type: choice
-        options:
-          - "false"
-          - "true"
 
 permissions:
   contents: write
+
+# Never let two runs publish the "last-master" release at the same time
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'last-master' }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -49,7 +42,8 @@ jobs:
           qt6ct \
           kvantum \
           lxqt-qtplugin \
-          zenity
+          zenity \
+          github-cli
 
       - name: Create build user
         run: |
@@ -79,15 +73,24 @@ jobs:
           path: dist/*.zsync
           archive: false
 
-      - name: Create GitHub Release
-        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != '')
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
-          name: ${{ github.event.inputs.release_tag || github.ref_name }}
-          files: |
-            dist/*.AppImage
-            dist/*.zsync
-          generate_release_notes: true
-          draft: false
-          prerelease: ${{ github.event.inputs.prerelease == 'true' }}
+      # The release always lives on the "last-master" tag: delete the previous
+      # one (and its tag) and recreate it on the commit that was just built,
+      # so assets from older PeaZip versions never linger.
+      - name: Publish release (last-master)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: last-master
+        run: |
+          set -eu
+          appimage=$(ls dist/*.AppImage)
+          name=${appimage##*/}
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --cleanup-tag --yes
+          fi
+          gh release create "$TAG" dist/*.AppImage dist/*.zsync \
+            --target "$GITHUB_SHA" \
+            --title "${name%-anylinux-*} (last-master)" \
+            --notes "Built from ${GITHUB_SHA} on $(date -u '+%Y-%m-%d %H:%M UTC') (trigger: ${{ github.event_name }}). PeaZip version is the latest Arch Linux package at build time." \
+            --latest
