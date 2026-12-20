@@ -1,0 +1,9 @@
+# Kate
+*.kate-swp
+
+# AppImage
+AppDir/
+dist/
+
+quick-sharun*
+get-debloated-pkgs*
